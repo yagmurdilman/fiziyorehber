@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FiziyoRehber — Kişiselleştirilebilir Fizik Tedavi Asistanı</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #FAF9F7;
+      --card-white: #FFFFFF;
+      --turkuaz: #4ECDC4;
+      --turkuaz-soft: #E3F7F5;
+      --turkuaz-dark: #2EA89F;
+      --pembe: #F48FB1;
+      --pembe-soft: #FDEEF3;
+      --mercan-grad: linear-gradient(135deg, #FF758C 0%, #FF7EB3 50%, #FF9A76 100%);
+      --turkuaz-grad: linear-gradient(135deg, #4ECDC4 0%, #2EC4B6 100%);
+      --text-dark: #2D3748;
+      --text-muted: #64748B;
+      --border-soft: #E2E8F0;
+      --shadow: 0 10px 25px rgba(45, 55, 72, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      line-height: 1.6;
+      font-size: 17px;
+    }
+
+    /* ÜST MENÜ (HEADER) */
+    header {
+      background: var(--card-white);
+      padding: 16px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+    .brand-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.5px; }
+    .brand-title span { color: var(--turkuaz-dark); }
+
+    nav { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active { background: var(--turkuaz-soft); color: var(--turkuaz-dark); }
+    .btn-primary {
+      background: var(--mercan-grad);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 117, 140, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(255, 117, 140, 0.45); }
+    .btn-turkuaz {
+      background: var(--turkuaz-grad);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(78, 205, 196, 0.35);
+      transition: 0.2s;
+    }
+    .btn-turkuaz:hover { transform: translateY(-2px); }
+
+    /* SAYFA BÖLÜMLERİ */
+    .container { max-width: 1180px; margin: 0 auto; padding: 32px 20px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* HERO ALANI */
+    .hero {
+      background: linear-gradient(135deg, #E3F7F5 0%, #FDEEF3 100%);
+      border-radius: 28px;
+      padding: 48px 40px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 40px;
+    }
+    .hero h1 { font-size: 2.35rem; font-weight: 800; line-height: 1.25; margin-bottom: 16px; }
+    .hero p { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 28px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .hero-illustration {
+      background: rgba(255,255,255,0.75);
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    /* KARTLAR VE PAKETLER */
+    .section-title { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; }
+    .section-sub { color: var(--text-muted); margin-bottom: 28px; }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 24px;
+    }
+    .pkg-card {
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border-top: 6px solid var(--pembe);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s;
+    }
+    .pkg-card:nth-child(1) { border-top-color: var(--turkuaz); }
+    .pkg-card:hover { transform: translateY(-4px); }
+    .pkg-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: var(--pembe-soft);
+      color: #C2185B;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    .pkg-card:nth-child(1) .pkg-badge { background: var(--turkuaz-soft); color: var(--turkuaz-dark); }
+    .pkg-card h3 { font-size: 1.35rem; font-weight: 800; margin-bottom: 10px; }
+    .pkg-card p { color: var(--text-muted); font-size: 0.98rem; margin-bottom: 20px; }
+
+    /* CANLI EGZERSİZ EKRANI */
+    .workout-box {
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .anim-stage {
+      background: linear-gradient(135deg, #E3F7F5 0%, #FDEEF3 100%);
+      border-radius: 24px;
+      padding: 30px;
+      text-align: center;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .pulse-figure { animation: breathe 2.5s infinite ease-in-out; }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.06) translateY(-6px); }
+    }
+    .timer-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: var(--pembe-soft);
+      border: 8px solid var(--turkuaz);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--turkuaz-dark);
+    }
+    .timer-circle span { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; }
+
+    /* ÖZEL PROGRAM OLUŞTURMA */
+    .builder-grid { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 28px; }
+    .ex-select-item {
+      background: var(--card-white);
+      padding: 16px 20px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .ex-select-item.selected { border-color: var(--turkuaz); background: var(--turkuaz-soft); }
+
+    /* MODAL (GİRİŞ / KAYIT / ADMİN) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 32px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.95rem; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    .google-btn {
+      width: 100%;
+      background: #fff;
+      border: 2px solid var(--border-soft);
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-bottom: 16px;
+      text-decoration: none;
+      color: var(--text-dark);
+    }
+    .google-btn:hover { background: #F8FAFC; }
+
+    /* TABLO */
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-soft); }
+    th { background: var(--turkuaz-soft); color: var(--turkuaz-dark); font-weight: 800; }
+
+    @media (max-width: 820px) {
+      .hero, .workout-box, .builder-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ÜST MENÜ -->
+  <header>
+    <div class="brand" onclick="showSection('home')">
+      <!-- Omurga Simgeli FiziyoRehber Logosu -->
+      <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="30" fill="#E3F7F5" stroke="#4ECDC4" stroke-width="3"/>
+        <path d="M32 12C35 18 29 24 32 30C35 36 29 42 32 52" stroke="#FF758C" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="32" cy="16" r="3.5" fill="#2EA89F"/>
+        <circle cx="31" cy="24" r="3.5" fill="#2EA89F"/>
+        <circle cx="33" cy="32" r="3.5" fill="#2EA89F"/>
+        <circle cx="31" cy="40" r="3.5" fill="#2EA89F"/>
+        <circle cx="32" cy="48" r="3.5" fill="#2EA89F"/>
+      </svg>
+      <div class="brand-title">Fiziyo<span>Rehber</span></div>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" id="nav-home" onclick="showSection('home')">Ana Sayfa</button>
+      <button class="nav-btn" id="nav-packages" onclick="showSection('packages')">Hazır Paketler (5)</button>
+      <button class="nav-btn" id="nav-custom" onclick="showSection('custom')">Kendi Programım</button>
+      <button class="nav-btn" id="nav-admin" style="display:none; color:#C2185B;" onclick="showSection('admin')">Admin Paneli</button>
+      <span id="userArea">
+        <button class="btn-primary" onclick="openAuthModal()">Giriş Yap / Kayıt Ol</button>
+      </span>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. ANA SAYFA -->
+    <section id="sec-home" class="section active">
+      <div class="hero">
+        <div>
+          <span class="pkg-badge" style="background:#fff; color:#2EA89F;">✨ Yaşlı Dostu & Güvenli Dijital Asistan</span>
+          <h1>Egzersizlerinizi Doğru Formda ve Zamanında Yapın</h1>
+          <p>Boyun düzleşmesi, kamburluk, bel ağrısı ve çene eklemi rahatsızlıkları için hazırlanan 5 özel paket ve 35 temel hareketle sağlığınızı güvenle takip edin.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="showSection('packages')">Hazır Paketleri İncele</button>
+            <button class="btn-turkuaz" onclick="showSection('custom')">Özel Program Oluştur</button>
+          </div>
+        </div>
+        <div class="hero-illustration">
+          <svg width="210" height="210" viewBox="0 0 200 200" fill="none">
+            <circle cx="100" cy="100" r="90" fill="#FFFFFF"/>
+            <circle cx="100" cy="52" r="20" fill="#4ECDC4"/>
+            <path d="M62 150C62 115 80 92 100 92C120 92 138 115 138 150" stroke="#FF758C" stroke-width="14" stroke-linecap="round"/>
+            <path d="M52 105L82 88M148 105L118 88" stroke="#2EA89F" stroke-width="10" stroke-linecap="round"/>
+          </svg>
+          <p style="font-weight:800; color:var(--turkuaz-dark); margin-top:8px;">Sesli & Görsel Geri Sayım Rehberi</p>
+        </div>
+      </div>
+
+      <h2 class="section-title">Öne Çıkan Egzersiz Paketleri</h2>
+      <p class="section-sub">Her pakette uzman fizyoterapi sıralamasına uygun 7 hareket bulunur.</p>
+      <div class="grid-cards" id="homePackagesPreview"></div>
+    </section>
+
+    <!-- 2. HAZIR PAKETLER -->
+    <section id="sec-packages" class="section">
+      <h2 class="section-title">Hazır Fizik Tedavi Paketleri</h2>
+      <p class="section-sub">Rahatsızlığınıza uygun paketi seçerek canlı sayaçlı egzersiz ekranını başlatın.</p>
+      <div class="grid-cards" id="allPackagesGrid"></div>
+    </section>
+
+    <!-- 3. CANLI EGZERSİZ VE SAYAÇ EKRANI -->
+    <section id="sec-workout" class="section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="pkg-badge" id="workoutPkgTitle">Paket Adı</span>
+          <h2 class="section-title" id="workoutStepInfo">Hareket 1 / 7</h2>
+        </div>
+        <button class="nav-btn" style="background:#fff; border:1px solid var(--border-soft);" onclick="stopWorkout()">← Paketlere Dön</button>
+      </div>
+
+      <div class="workout-box">
+        <div class="anim-stage">
+          <!-- KENDİ GIF'İNİ EKLEMEK İSTERSEN BURADAKİ IMG ETİKETİNİ KULLANABİLİRSİN -->
+          <div class="pulse-figure" id="exerciseVisual">
+            <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+              <circle cx="80" cy="40" r="18" fill="#FF758C"/>
+              <rect x="64" y="65" width="32" height="55" rx="16" fill="#4ECDC4"/>
+              <path d="M40 80L64 75M120 80L96 75" stroke="#2EA89F" stroke-width="10" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p style="margin-top:16px; font-weight:800; color:var(--turkuaz-dark);" id="exerciseTargetBadge">Hedef Bölge: Boyun</p>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.8rem; font-weight:800; margin-bottom:12px;" id="exerciseName">Hareket Adı</h2>
+          <p style="font-size:1.1rem; color:var(--text-muted); margin-bottom:18px;" id="exerciseDesc">Hareket açıklaması...</p>
+
+          <div class="timer-circle">
+            <div id="timerDisplay">30</div>
+            <span>SANİYE</span>
+          </div>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button class="btn-turkuaz" id="timerToggleBtn" onclick="toggleTimer()">Duraklat</button>
+            <button class="btn-primary" onclick="nextExercise()">Sonraki Harekete Geç →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. KENDİ PROGRAMINI OLUŞTUR -->
+    <section id="sec-custom" class="section">
+      <h2 class="section-title">Kendi Özel Programını Oluştur</h2>
+      <p class="section-sub">35 hareketlik kütüphaneden dilediğin egzersizleri seç ve kişisel programını kaydet.</p>
+
+      <div class="builder-grid">
+        <div>
+          <div style="margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap;" id="regionFilters"></div>
+          <div id="exerciseLibraryList"></div>
+        </div>
+
+        <div>
+          <div class="pkg-card" style="position:sticky; top:95px;">
+            <h3>Seçilen Program</h3>
+            <div class="form-group" style="margin-top:12px;">
+              <label>Program Adı</label>
+              <input type="text" id="customProgName" placeholder="Örn: Akşam Boyun & Bel Rutinim" />
+            </div>
+            <p id="selectedCountText" style="font-weight:700; color:var(--turkuaz-dark);">0 hareket seçildi</p>
+            <button class="btn-primary" style="width:100%; margin-top:12px;" onclick="saveCustomProgram()">Programı Kaydet</button>
+
+            <hr style="margin:24px 0; border:none; border-top:1px solid var(--border-soft);">
+            <h4>Kayıtlı Programlarım</h4>
+            <div id="savedCustomList" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ADMİN PANELİ -->
+    <section id="sec-admin" class="section">
+      <h2 class="section-title">Sistem Yönetici (Admin) Paneli</h2>
+      <p class="section-sub">Yeni egzersiz ekleyebilir ve kayıtlı kullanıcıları görüntüleyebilirsiniz.</p>
+
+      <div class="builder-grid">
+        <div>
+          <h3 style="margin-bottom:12px;">Kayıtlı Kullanıcılar</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Ad Soyad</th><th>E-posta</th><th>Rol</th></tr>
+            </thead>
+            <tbody id="adminUsersTable"></tbody>
+          </table>
+        </div>
+
+        <div class="pkg-card">
+          <h3>Yeni Hareket Ekle</h3>
+          <div class="form-group" style="margin-top:12px;">
+            <label>Hareket Adı</label>
+            <input type="text" id="admExName" placeholder="Örn: Omuz Germe" />
+          </div>
+          <div class="form-group">
+            <label>Hedef Bölge</label>
+            <select id="admExRegion">
+              <option value="Boyun">Boyun</option>
+              <option value="Sırt">Sırt</option>
+              <option value="Bel">Bel</option>
+              <option value="Çene">Çene</option>
+              <option value="Tüm Vücut">Tüm Vücut</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Süre (Saniye)</label>
+            <input type="number" id="admExDuration" value="30" />
+          </div>
+          <div class="form-group">
+            <label>Açıklama</label>
+            <textarea id="admExDesc" rows="3" placeholder="Hareketin yapılış tarifi..."></textarea>
+          </div>
+          <button class="btn-turkuaz" style="width:100%;" onclick="adminAddExercise()">Kütüphaneye Ekle</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- GİRİŞ / KAYIT / ADMİN PENCERESİ (MODAL) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h3 id="modalTitle">Hoş Geldiniz</h3>
+        <button onclick="closeAuthModal()" style="background:none; border:none; font-size:1.4rem; cursor:pointer;">✕</button>
+      </div>
+
+      <!-- GERÇEK GOOGLE OAUTH GİRİŞ BUTONU -->
+      <a href="/auth/google" class="google-btn">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Google ile Devam Et
+      </a>
+
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <button class="nav-btn active" id="tabLogin" onclick="switchAuthTab('login')" style="flex:1;">Giriş Yap</button>
+        <button class="nav-btn" id="tabRegister" onclick="switchAuthTab('register')" style="flex:1;">Kayıt Ol</button>
+        <button class="nav-btn" id="tabAdmin" onclick="switchAuthTab('admin')" style="flex:1;">Admin</button>
+      </div>
+
+      <div id="formLogin">
+        <div class="form-group"><label>E-posta</label><input type="email" id="loginEmail" placeholder="ornek@gmail.com"></div>
+        <div class="form-group"><label>Şifre</label><input type="password" id="loginPass" placeholder="••••••"></div>
+        <button class="btn-primary" style="width:100%;" onclick="submitLogin()">Giriş Yap</button>
+      </div>
+
+      <div id="formRegister" style="display:none;">
+        <div class="form-group"><label>Ad Soyad</label><input type="text" id="regName" placeholder="Adınız Soyadınız"></div>
+        <div class="form-group"><label>E-posta</label><input type="email" id="regEmail" placeholder="ornek@gmail.com"></div>
+        <div class="form-group"><label>Şifre</label><input type="password" id="regPass" placeholder="En az 4 karakter"></div>
+        <button class="btn-turkuaz" style="width:100%;" onclick="submitRegister()">Kayıt Ol</button>
+      </div>
+
+      <div id="formAdmin" style="display:none;">
+        <div class="form-group"><label>Yönetici Şifresi</label><input type="password" id="adminPass" placeholder="Admin şifresini girin"></div>
+        <button class="btn-primary" style="width:100%;" onclick="submitAdminLogin()">Yönetici Girişi</button>
+      </div>
+
+      <p id="authError" style="color:#E11D48; font-weight:700; margin-top:12px; font-size:0.95rem;"></p>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+    let packagesData = [];
+    let allExercises = [];
+    let selectedExerciseIds = [];
+    let activeRegion = 'Tümü';
+
+    // Egzersiz Sayaç Değişkenleri
+    let activeWorkoutList = [];
+    let currentExIndex = 0;
+    let timeLeft = 30;
+    let timerInterval = null;
+    let isPaused = false;
+
+    async function initApp() {
+      await checkUserSession();
+      await loadPackages();
+      await loadExercises();
+    }
+
+    async function checkUserSession() {
+      const res = await fetch('/api/me');
+      const data = await res.json();
+      if (data.authenticated && data.user) {
+        currentUser = data.user;
+        document.getElementById('userArea').innerHTML = `
+          <span style="font-weight:800; margin-right:10px; color:var(--turkuaz-dark);">👤 ${currentUser.ad_soyad}</span>
+          <button class="nav-btn" style="background:#FEE2E2; color:#B91C1C;" onclick="logout()">Çıkış</button>
+        `;
+        if (currentUser.rol === 'admin') {
+          document.getElementById('nav-admin').style.display = 'inline-block';
+          loadAdminData();
+        }
+        loadSavedCustomPrograms();
+      }
+    }
+
+    async function loadPackages() {
+      const res = await fetch('/api/paketler');
+      packagesData = await res.json();
+      const renderCard = (p) => `
+        <div class="pkg-card">
+          <div>
+            <span class="pkg-badge">${p.hareketler.length} Hareket • ~${Math.round(p.hareketler.reduce((a,b)=>a+b.varsayilan_sure,0)/60)} Dk</span>
+            <h3>${p.program_adi}</h3>
+            <p>${p.aciklama}</p>
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="startPackage(${p.program_id})">Egzersize Başla ▶</button>
+        </div>
+      `;
+      document.getElementById('homePackagesPreview').innerHTML = packagesData.slice(0, 3).map(renderCard).join('');
+      document.getElementById('allPackagesGrid').innerHTML = packagesData.map(renderCard).join('');
+    }
+
+    async function loadExercises() {
+      const res = await fetch('/api/egzersizler');
+      allExercises = await res.json();
+      const regions = ['Tümü', ...new Set(allExercises.map(e => e.hedef_bolge))];
+      document.getElementById('regionFilters').innerHTML = regions.map(r => `
+        <button class="nav-btn ${r === activeRegion ? 'active' : ''}" onclick="filterExercises('${r}')">${r}</button>
+      `).join('');
+      renderExerciseLibrary();
+    }
+
+    function filterExercises(region) {
+      activeRegion = region;
+      loadExercises();
+    }
+
+    function renderExerciseLibrary() {
+      const filtered = activeRegion === 'Tümü' ? allExercises : allExercises.filter(e => e.hedef_bolge === activeRegion);
+      document.getElementById('exerciseLibraryList').innerHTML = filtered.map(e => {
+        const isSel = selectedExerciseIds.includes(e.egzersiz_id);
+        return `
+          <div class="ex-select-item ${isSel ? 'selected' : ''}" onclick="toggleExerciseSelect(${e.egzersiz_id})">
+            <div>
+              <strong>${e.hareket_adi}</strong>
+              <div style="font-size:0.9rem; color:var(--text-muted);">${e.hedef_bolge} • ${e.varsayilan_sure} sn</div>
+            </div>
+            <span style="font-weight:800; color:var(--turkuaz-dark);">${isSel ? '✓ Seçildi' : '+ Ekle'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleExerciseSelect(id) {
+      if (selectedExerciseIds.includes(id)) {
+        selectedExerciseIds = selectedExerciseIds.filter(x => x !== id);
+      } else {
+        selectedExerciseIds.push(id);
+      }
+      document.getElementById('selectedCountText').innerText = `${selectedExerciseIds.length} hareket seçildi`;
+      renderExerciseLibrary();
+    }
+
+    async function saveCustomProgram() {
+      if (!currentUser) { openAuthModal(); return; }
+      const name = document.getElementById('customProgName').value.trim();
+      const res = await fetch('/api/ozel-program', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ program_adi: name, hareket_ids: selectedExerciseIds })
+      });
+      const data = await res.json();
+      if (!data.ok) { alert(data.error); return; }
+      document.getElementById('customProgName').value = '';
+      selectedExerciseIds = [];
+      document.getElementById('selectedCountText').innerText = '0 hareket seçildi';
+      renderExerciseLibrary();
+      loadSavedCustomPrograms();
+    }
+
+    async function loadSavedCustomPrograms() {
+      if (!currentUser) return;
+      const res = await fetch('/api/ozel-program');
+      const data = await res.json();
+      if (data.ok) {
+        document.getElementById('savedCustomList').innerHTML = data.programlar.map(p => `
+          <div style="background:var(--bg-main); padding:12px; border-radius:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+            <div><strong>${p.program_adi}</strong><div style="font-size:0.85rem; color:var(--text-muted);">${p.hareketler.length} Hareket</div></div>
+            <button class="btn-turkuaz" style="padding:6px 14px; font-size:0.9rem;" onclick='startCustomWorkout(${JSON.stringify(p)})'>Başlat</button>
+          </div>
+        `).join('') || '<p style="color:var(--text-muted); font-size:0.9rem;">Henüz özel programınız yok.</p>';
+      }
+    }
+
+    // EGZERSİZ OYNATICI VE SESLİ REHBER
+    function speakTurkish(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'tr-TR';
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    function startPackage(programId) {
+      if (!currentUser) {
+        alert("Egzersiz paketlerini başlatmak için lütfen önce giriş yapın veya Google ile devam edin.");
+        openAuthModal();
+        return;
+      }
+      const pkg = packagesData.find(p => p.program_id === programId);
+      if (!pkg) return;
+      activeWorkoutList = pkg.hareketler;
+      document.getElementById('workoutPkgTitle').innerText = pkg.program_adi;
+      currentExIndex = 0;
+      showSection('workout');
+      loadCurrentExercise();
+    }
+
+    function startCustomWorkout(prog) {
+      activeWorkoutList = prog.hareketler;
+      document.getElementById('workoutPkgTitle').innerText = prog.program_adi;
+      currentExIndex = 0;
+      showSection('workout');
+      loadCurrentExercise();
+    }
+
+    function loadCurrentExercise() {
+      clearInterval(timerInterval);
+      const ex = activeWorkoutList[currentExIndex];
+      document.getElementById('workoutStepInfo').innerText = `Hareket ${currentExIndex + 1} / ${activeWorkoutList.length}`;
+      document.getElementById('exerciseName').innerText = ex.hareket_adi;
+      document.getElementById('exerciseDesc').innerText = ex.aciklama;
+      document.getElementById('exerciseTargetBadge').innerText = `Hedef Bölge: ${ex.hedef_bolge}`;
+      timeLeft = ex.varsayilan_sure || 30;
+      document.getElementById('timerDisplay').innerText = timeLeft;
+      isPaused = false;
+      document.getElementById('timerToggleBtn').innerText = 'Duraklat';
+
+      speakTurkish(`${ex.hareket_adi}. ${ex.aciklama}`);
+
+      timerInterval = setInterval(() => {
+        if (!isPaused) {
+          timeLeft--;
+          document.getElementById('timerDisplay').innerText = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            nextExercise();
+          }
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      isPaused = !isPaused;
+      document.getElementById('timerToggleBtn').innerText = isPaused ? 'Devam Et' : 'Duraklat';
+    }
+
+    function nextExercise() {
+      if (currentExIndex + 1 < activeWorkoutList.length) {
+        currentExIndex++;
+        loadCurrentExercise();
+      } else {
+        clearInterval(timerInterval);
+        speakTurkish("Tebrikler, egzersiz programını başarıyla tamamladınız!");
+        alert("🎉 Tebrikler! Programdaki tüm hareketleri tamamladınız.");
+        showSection('packages');
+      }
+    }
+
+    function stopWorkout() {
+      clearInterval(timerInterval);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      showSection('packages');
+    }
+
+    // SAYFA GEÇİŞLERİ
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('sec-' + name).classList.add('active');
+      const navBtn = document.getElementById('nav-' + name);
+      if (navBtn) navBtn.classList.add('active');
+    }
+
+    // AUTH İŞLEMLERİ
+    function openAuthModal() { document.getElementById('authModal').classList.add('open'); }
+    function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); document.getElementById('authError').innerText = ''; }
+
+    function switchAuthTab(tab) {
+      ['login', 'register', 'admin'].forEach(t => {
+        document.getElementById('form' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = (t === tab) ? 'block' : 'none';
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      });
+    }
+
+    async function submitLogin() {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ eposta: document.getElementById('loginEmail').value, sifre: document.getElementById('loginPass').value })
+      });
+      const data = await res.json();
+      if (data.ok) location.reload();
+      else document.getElementById('authError').innerText = data.error;
+    }
+
+    async function submitRegister() {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          ad_soyad: document.getElementById('regName').value,
+          eposta: document.getElementById('regEmail').value,
+          sifre: document.getElementById('regPass').value
+        })
+      });
+      const data = await res.json();
+      if (data.ok) location.reload();
+      else document.getElementById('authError').innerText = data.error;
+    }
+
+    async function submitAdminLogin() {
+      const res = await fetch('/api/admin-login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ sifre: document.getElementById('adminPass').value })
+      });
+      const data = await res.json();
+      if (data.ok) location.reload();
+      else document.getElementById('authError').innerText = data.error;
+    }
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      location.reload();
+    }
+
+    // ADMİN İŞLEMLERİ
+    async function loadAdminData() {
+      const res = await fetch('/api/admin/ozet');
+      const data = await res.json();
+      if (data.ok) {
+        document.getElementById('adminUsersTable').innerHTML = data.kullanicilar.map(u => `
+          <tr><td>${u.kullanici_id}</td><td>${u.ad_soyad}</td><td>${u.eposta}</td><td><strong>${u.rol}</strong></td></tr>
+        `).join('');
+      }
+    }
+
+    async function adminAddExercise() {
+      const res = await fetch('/api/admin/egzersiz-ekle', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          hareket_adi: document.getElementById('admExName').value,
+          hedef_bolge: document.getElementById('admExRegion').value,
+          varsayilan_sure: document.getElementById('admExDuration').value,
+          aciklama: document.getElementById('admExDesc').value
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        alert("Yeni egzersiz başarıyla eklendi!");
+        loadExercises();
+      } else {
+        alert(data.error);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
